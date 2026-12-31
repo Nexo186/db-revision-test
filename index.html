@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introduction to Database — Revision Web Test</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DB</div>
+        <div>
+          <h1>Introduction to Database</h1>
+          <p class="subtitle">99-Question Mixed Format Test &amp; Essay Study Guide</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Study Mode">
+        <button id="tab-test" class="tab-btn active" role="tab" aria-selected="true">
+          Mixed Format Test <span class="pill">99 Qs</span>
+        </button>
+        <button id="tab-guide" class="tab-btn" role="tab" aria-selected="false">
+          Essay Study Guide <span class="pill">99 Qs</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-btn" title="Toggle Light/Dark Theme" aria-label="Toggle Theme">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== MIXED FORMAT TEST VIEW ==================== -->
+    <section id="view-test" class="view active">
+      <!-- Config Bar -->
+      <div class="toolbar card">
+        <div class="toolbar-group">
+          <label for="test-mode-select">Mode</label>
+          <select id="test-mode-select">
+            <option value="practice">Practice (Instant Feedback)</option>
+            <option value="exam">Exam (Grade at End)</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <label for="test-scope-select">Scope</label>
+          <select id="test-scope-select">
+            <option value="all">All Questions (Q1–Q99)</option>
+            <option value="mcq">Part 1: MCQ Only (Q1–Q60)</option>
+            <option value="tf">Part 2: True / False (Q61–Q98)</option>
+            <option value="erd">Part 3: ERD Essay (Q99)</option>
+            <option value="quick20">Quick Practice (Random 20)</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <label for="test-topic-select">Topic</label>
+          <select id="test-topic-select">
+            <option value="all">All Topics</option>
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="shuffle-btn" class="btn btn-secondary" title="Shuffle current question order">
+            🔀 Shuffle
+          </button>
+          <button id="reset-test-btn" class="btn btn-ghost" title="Clear answers and restart">
+            ↺ Reset
+          </button>
+          <button id="submit-exam-btn" class="btn btn-primary hidden">
+            ✓ Submit Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress & Stats Strip -->
+      <div class="stats-strip">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progress-label">Question 1 of 99</span>
+            <span id="score-live-label">Score: 0 / 0</span>
+          </div>
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill" style="width: 1%;"></div>
+          </div>
+        </div>
+        <div id="timer-badge" class="timer-badge hidden" title="Elapsed Time">⏱ 00:00</div>
+      </div>
+
+      <!-- Exam Results Banner (shown after submitting exam) -->
+      <div id="results-panel" class="card results-panel hidden">
+        <div class="results-header">
+          <div>
+            <h2>Exam Results</h2>
+            <p id="results-summary-text" class="muted"></p>
+          </div>
+          <div class="results-score-circle">
+            <span id="results-pct">0%</span>
+          </div>
+        </div>
+        <div class="results-breakdown" id="results-breakdown"></div>
+        <div class="results-filters">
+          <button class="filter-chip active" data-review-filter="all">All</button>
+          <button class="filter-chip" data-review-filter="wrong">Incorrect</button>
+          <button class="filter-chip" data-review-filter="flagged">Flagged</button>
+          <button id="retake-wrong-btn" class="btn btn-secondary">↻ Practice Incorrect Only</button>
+        </div>
+      </div>
+
+      <!-- Main Split: Question Card + Navigator -->
+      <div class="test-layout">
+        <div class="question-column">
+          <article id="question-card" class="card question-card">
+            <div class="q-header">
+              <div class="q-badges">
+                <span id="q-number-badge" class="badge badge-primary">Q1</span>
+                <span id="q-type-badge" class="badge badge-neutral">Multiple Choice</span>
+                <span id="q-section-badge" class="badge badge-outline">Data &amp; Storage Basics</span>
+              </div>
+              <button id="flag-btn" class="flag-btn" title="Flag for review (F)">
+                ⚑ Flag
+              </button>
+            </div>
+
+            <h2 id="q-text" class="q-text">Loading question...</h2>
+
+            <!-- ERD Diagram Container (shown for Q99) -->
+            <div id="q-erd-container" class="erd-container hidden"></div>
+
+            <!-- Options Container (MCQ / TF) -->
+            <div id="q-options" class="q-options"></div>
+
+            <!-- Essay Container (Q99) -->
+            <div id="q-essay-area" class="q-essay-area hidden">
+              <textarea
+                id="q-essay-input"
+                rows="4"
+                placeholder="Write your explanation of how to read crow's-foot connectors and spot the middle table..."
+              ></textarea>
+              <div class="essay-controls">
+                <button id="reveal-erd-btn" class="btn btn-secondary">👁 Reveal Model Answer &amp; Rules</button>
+                <div id="erd-self-grade" class="self-grade hidden">
+                  <span>Self-check:</span>
+                  <button class="btn btn-success-outline" data-erd-grade="pass">✓ Got It</button>
+                  <button class="btn btn-danger-outline" data-erd-grade="fail">✕ Needs Review</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feedback Box -->
+            <div id="q-feedback" class="q-feedback hidden"></div>
+
+            <!-- Navigation Footer -->
+            <div class="q-footer">
+              <button id="prev-q-btn" class="btn btn-secondary">← Previous</button>
+              <span class="kbd-hint muted">Shortcuts: <kbd>A</kbd>-<kbd>D</kbd> / <kbd>T</kbd> <kbd>F</kbd> / <kbd>←</kbd> <kbd>→</kbd></span>
+              <button id="next-q-btn" class="btn btn-primary">Next →</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Question Navigator -->
+        <aside class="navigator-column">
+          <div class="card navigator-card">
+            <div class="nav-header">
+              <h3>Navigator</h3>
+              <span id="nav-answered-count" class="muted">0 / 99</span>
+            </div>
+            <div class="nav-legend">
+              <span><i class="dot dot-current"></i>Current</span>
+              <span><i class="dot dot-answered"></i>Answered</span>
+              <span><i class="dot dot-flagged"></i>Flagged</span>
+            </div>
+            <div id="q-nav-grid" class="q-nav-grid"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== ESSAY STUDY GUIDE VIEW ==================== -->
+    <section id="view-guide" class="view hidden">
+      <div class="toolbar card">
+        <div class="toolbar-group grow">
+          <label for="guide-search">Search</label>
+          <input id="guide-search" type="search" placeholder="Search 99 essay questions, SQL, normalization, ERD..." />
+        </div>
+
+        <div class="toolbar-group">
+          <label for="guide-topic-select">Topic</label>
+          <select id="guide-topic-select">
+            <option value="all">All Topics</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <label for="guide-filter-select">Status</label>
+          <select id="guide-filter-select">
+            <option value="all">All (99)</option>
+            <option value="unseen">Not Mastered</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="guide-layout-toggle" class="btn btn-secondary">☰ List View</button>
+          <button id="guide-reset-btn" class="btn btn-ghost">↺ Reset Mastery</button>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="guide-progress-label">Card 1 of 99</span>
+            <span id="guide-mastered-label">Mastered: 0 / 99</span>
+          </div>
+          <div class="progress-bar">
+            <div id="guide-progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard View -->
+      <div id="guide-card-view" class="guide-card-wrap">
+        <article class="card question-card">
+          <div class="q-header">
+            <div class="q-badges">
+              <span id="g-number-badge" class="badge badge-primary">Q1</span>
+              <span id="g-section-badge" class="badge badge-outline">Data &amp; Storage Basics</span>
+              <span id="g-mastered-badge" class="badge badge-success hidden">✓ Mastered</span>
+            </div>
+          </div>
+          <h2 id="g-question" class="q-text"></h2>
+          <div id="g-erd-container" class="erd-container hidden"></div>
+
+          <textarea id="g-scratchpad" class="g-scratchpad" rows="3" placeholder="Optional: type your own answer before revealing..."></textarea>
+
+          <div class="guide-actions">
+            <button id="g-reveal-btn" class="btn btn-primary">👁 Show Model Answer</button>
+            <div id="g-mastery-btns" class="self-grade hidden">
+              <button id="g-got-it-btn" class="btn btn-success-outline">✓ Got It (Mastered)</button>
+              <button id="g-review-btn" class="btn btn-danger-outline">↻ Review Again</button>
+            </div>
+          </div>
+
+          <div id="g-answer-box" class="q-feedback info hidden"></div>
+
+          <div class="q-footer">
+            <button id="g-prev-btn" class="btn btn-secondary">← Previous</button>
+            <button id="g-random-btn" class="btn btn-ghost">🎲 Random</button>
+            <button id="g-next-btn" class="btn btn-primary">Next →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- List View -->
+      <div id="guide-list-view" class="guide-list hidden"></div>
+    </section>
+  </main>
+
+  <script src="data/mixed_questions.js"></script>
+  <script src="data/essay_guide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
