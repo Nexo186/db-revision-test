@@ -296,10 +296,20 @@ kbd {
   border-color: var(--success);
 }
 
+.btn-success-outline.active {
+  background: var(--success);
+  color: #fff;
+}
+
 .btn-danger-outline {
   background: var(--danger-soft);
   color: var(--danger);
   border-color: var(--danger);
+}
+
+.btn-danger-outline.active {
+  background: var(--danger);
+  color: #fff;
 }
 
 .btn:disabled {

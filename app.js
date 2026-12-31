@@ -465,8 +465,18 @@
     } else if (q.type === "erd") {
       el.qEssayArea.classList.remove("hidden");
       el.qEssayInput.value = state.answers[q.id] || "";
-      const revealed = Boolean(state.erdRevealed[q.id]) || (state.testMode === "exam" && state.examSubmitted);
+      const isExamPending = state.testMode === "exam" && !state.examSubmitted;
+      const revealed =
+        (state.testMode === "practice" && Boolean(state.erdRevealed[q.id])) ||
+        (state.testMode === "exam" && state.examSubmitted);
+
+      el.revealErdBtn.classList.toggle("hidden", isExamPending || revealed);
       el.erdSelfGrade.classList.toggle("hidden", !revealed);
+
+      const currentGrade = state.erdGrade[q.id];
+      el.erdSelfGrade.querySelectorAll("[data-erd-grade]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.erdGrade === currentGrade);
+      });
     }
 
     // Feedback box
