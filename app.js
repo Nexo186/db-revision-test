@@ -513,7 +513,17 @@
 
     // Prev / Next buttons
     el.prevQBtn.disabled = state.currentIdx === 0;
-    el.nextQBtn.disabled = state.currentIdx >= total - 1;
+    const isLastQuestion = state.currentIdx >= total - 1;
+    el.nextQBtn.disabled = false;
+    if (isLastQuestion) {
+      if (state.testMode === "exam" && !state.examSubmitted) {
+        el.nextQBtn.textContent = "✓ Submit Exam";
+      } else {
+        el.nextQBtn.textContent = "↺ Back to Q1";
+      }
+    } else {
+      el.nextQBtn.textContent = "Next →";
+    }
 
     // Results panel
     if (state.testMode === "exam" && state.examSubmitted) {
@@ -809,6 +819,12 @@
       const total = getActiveQuestionIds().length;
       if (state.currentIdx < total - 1) {
         state.currentIdx += 1;
+        saveState();
+        renderTest();
+      } else if (state.testMode === "exam" && !state.examSubmitted) {
+        el.submitExamBtn.click();
+      } else if (total > 0) {
+        state.currentIdx = 0;
         saveState();
         renderTest();
       }
