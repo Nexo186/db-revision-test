@@ -111,6 +111,7 @@
     erdRevealed: {}, // { [id]: boolean }
     flags: {}, // { [id]: boolean }
     examSubmitted: false,
+    practiceFinished: false,
     reviewFilter: "all",
     elapsedSeconds: 0,
     // Guide state
@@ -297,8 +298,15 @@
     state.currentIdx = 0;
   }
 
+  function isResultsVisible() {
+    return (
+      (state.testMode === "exam" && state.examSubmitted) ||
+      (state.testMode === "practice" && state.practiceFinished)
+    );
+  }
+
   function getActiveQuestionIds() {
-    if (!state.examSubmitted || state.reviewFilter === "all") {
+    if (!isResultsVisible() || state.reviewFilter === "all") {
       return state.questionIds;
     }
     return state.questionIds.filter((id) => {
@@ -516,17 +524,13 @@
     const isLastQuestion = state.currentIdx >= total - 1;
     el.nextQBtn.disabled = false;
     if (isLastQuestion) {
-      if (state.testMode === "exam" && !state.examSubmitted) {
-        el.nextQBtn.textContent = "✓ Submit Exam";
-      } else {
-        el.nextQBtn.textContent = "↺ Back to Q1";
-      }
+      el.nextQBtn.textContent = isResultsVisible() ? "↑ View Results" : "✓ Finish & View Results";
     } else {
       el.nextQBtn.textContent = "Next →";
     }
 
     // Results panel
-    if (state.testMode === "exam" && state.examSubmitted) {
+    if (isResultsVisible()) {
       renderResultsPanel();
     } else {
       el.resultsPanel.classList.add("hidden");
@@ -582,9 +586,20 @@
     const totalAuto = mcqs.length + tfs.length + (erds.length && state.erdGrade[erds[0].id] ? 1 : 0);
     const totalOk = mcqOk + tfOk + erdOk;
     const pct = totalAuto > 0 ? Math.round((totalOk / totalAuto) * 100) : 0;
+    const wrongCount = qs.filter((q) => isQuestionCorrect(q) === false).length;
+
+    const titleEl = el.resultsPanel.querySelector("h2");
+    if (titleEl) {
+      titleEl.textContent = state.testMode === "exam" ? "Overall Exam Results" : "Overall Practice Results";
+    }
 
     el.resultsPct.textContent = `${pct}%`;
-    el.resultsSummaryText.textContent = `You scored ${totalOk} out of ${totalAuto} graded questions in ${formatTime(state.elapsedSeconds)}.`;
+    el.resultsSummaryText.textContent =
+      state.testMode === "exam"
+        ? `You scored ${totalOk} out of ${totalAuto} graded questions in ${formatTime(state.elapsedSeconds)}.`
+        : `You scored ${totalOk} out of ${totalAuto} graded questions.`;
+
+    el.retakeWrongBtn.disabled = wrongCount === 0;
 
     const parts = [];
     if (mcqs.length) parts.push(`<div class="breakdown-item"><span class="muted">Part 1: MCQ</span><strong>${mcqOk} / ${mcqs.length}</strong></div>`);
@@ -716,6 +731,7 @@
     el.testModeSelect.addEventListener("change", () => {
       state.testMode = el.testModeSelect.value;
       state.examSubmitted = false;
+      state.practiceFinished = false;
       state.reviewFilter = "all";
       saveState();
       syncTimer();
@@ -725,6 +741,7 @@
     el.testScopeSelect.addEventListener("change", () => {
       state.testScope = el.testScopeSelect.value;
       state.examSubmitted = false;
+      state.practiceFinished = false;
       state.reviewFilter = "all";
       buildQuestionList(false);
       saveState();
@@ -734,6 +751,7 @@
     el.testTopicSelect.addEventListener("change", () => {
       state.testTopic = el.testTopicSelect.value;
       state.examSubmitted = false;
+      state.practiceFinished = false;
       state.reviewFilter = "all";
       buildQuestionList(false);
       saveState();
@@ -753,6 +771,7 @@
       state.erdRevealed = {};
       state.flags = {};
       state.examSubmitted = false;
+      state.practiceFinished = false;
       state.reviewFilter = "all";
       state.elapsedSeconds = 0;
       buildQuestionList(false);
@@ -821,12 +840,19 @@
         state.currentIdx += 1;
         saveState();
         renderTest();
-      } else if (state.testMode === "exam" && !state.examSubmitted) {
-        el.submitExamBtn.click();
-      } else if (total > 0) {
-        state.currentIdx = 0;
+      } else if (!isResultsVisible()) {
+        if (state.testMode === "exam") {
+          state.examSubmitted = true;
+          syncTimer();
+        } else {
+          state.practiceFinished = true;
+        }
+        state.reviewFilter = "all";
         saveState();
         renderTest();
+        el.resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        el.resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
 
@@ -850,6 +876,7 @@
       state.questionIds = wrongIds;
       state.currentIdx = 0;
       state.examSubmitted = false;
+      state.practiceFinished = false;
       state.reviewFilter = "all";
       saveState();
       syncTimer();
